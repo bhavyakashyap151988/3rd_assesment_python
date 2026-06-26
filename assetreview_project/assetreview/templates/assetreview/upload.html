@@ -1,0 +1,18 @@
+{% extends "assetreview/base.html" %}
+{% block title %}Upload Manifest{% endblock %}
+{% block content %}
+<p>Upload a CSV manifest with columns: <code>asset_code, day_no, asset_type, filename</code>
+(extra columns are ignored).</p>
+
+<form class="upload-form" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.manifest_file }}
+  {% if form.manifest_file.errors %}
+    <ul class="errors">
+      {% for error in form.manifest_file.errors %}<li>{{ error }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  <br><br>
+  <button type="submit">Upload &amp; Preview</button>
+</form>
+{% endblock %}

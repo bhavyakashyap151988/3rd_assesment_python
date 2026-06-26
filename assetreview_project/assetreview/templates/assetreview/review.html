@@ -1,0 +1,61 @@
+{% extends "assetreview/base.html" %}
+{% block title %}Review Manifest{% endblock %}
+{% block content %}
+
+{% if no_data %}
+  <p>No preview data found (the link may have expired). <a href="{% url 'assetreview:upload' %}">Upload a manifest</a>.</p>
+{% else %}
+
+  <div class="counts">
+    <span>Total: {{ counts.all }}</span>
+    <span class="status-valid">Valid: {{ counts.valid }}</span>
+    <span class="status-warning">Warning: {{ counts.warning }}</span>
+    <span class="status-rejected">Rejected: {{ counts.rejected }}</span>
+  </div>
+
+  <div class="filter-bar">
+    <a href="?token={{ token }}&filter=all" class="{% if active_filter == 'all' %}active{% endif %}">All</a>
+    <a href="?token={{ token }}&filter=valid" class="{% if active_filter == 'valid' %}active{% endif %}">Valid</a>
+    <a href="?token={{ token }}&filter=warning" class="{% if active_filter == 'warning' %}active{% endif %}">Warning</a>
+    <a href="?token={{ token }}&filter=rejected" class="{% if active_filter == 'rejected' %}active{% endif %}">Rejected</a>
+  </div>
+
+  <table id="preview-table">
+    <thead>
+      <tr>
+        <th>Line</th><th>Asset Code</th><th>Day</th><th>Type</th><th>Filename</th>
+        <th>Status</th><th>Reasons</th><th>Re-check (AJAX)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr data-row='{{ row.asset_code }}|{{ row.day_no }}|{{ row.asset_type }}|{{ row.filename }}'>
+        <td>{{ row.line_no }}</td>
+        <td>{{ row.asset_code }}</td>
+        <td>{{ row.day_no }}</td>
+        <td>{{ row.asset_type }}</td>
+        <td>{{ row.filename }}</td>
+        <td class="status-{{ row.status }} live-status">{{ row.status }}</td>
+        <td class="reasons live-reasons">{{ row.reasons|join:"; " }}</td>
+        <td><button type="button" class="recheck-btn"
+              data-asset_code="{{ row.asset_code }}"
+              data-day_no="{{ row.day_no }}"
+              data-asset_type="{{ row.asset_type }}"
+              data-filename="{{ row.filename }}">Re-check</button></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+{% endif %}
+
+<p><a href="{% url 'assetreview:upload' %}">Upload another manifest</a></p>
+
+{% load static %}
+<script>
+  // Make the CSRF token + endpoint URL available to preview.js.
+  window.ASSET_REVIEW_CSRF_TOKEN = "{{ csrf_token }}";
+  window.ASSET_REVIEW_AJAX_URL = "{% url 'assetreview:ajax_validate_row' %}";
+</script>
+<script src="{% static 'assetreview/preview.js' %}"></script>
+{% endblock %}
